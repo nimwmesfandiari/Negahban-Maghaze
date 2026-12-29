@@ -1,5 +1,33 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:padding="14dp" android:background="#EAF2FF" android:layout_width="match_parent" android:layout_height="match_parent">
-<TextView android:text="نگهبان مغازه" android:textSize="18sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<TextView android:text="یادآوری بستن کرکره: ۱۸:۱۵" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<Button android:id="@+id/done" android:text="کرکره بسته شد" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp"
+    android:background="#071A35"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView
+        android:text="نگهبان مغازه"
+        android:textColor="#FFFFFF"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <TextView
+        android:id="@+id/widget_status"
+        android:text="یادآوری روزانه • ساعت ۱۸:۱۵"
+        android:textColor="#B9DCE8"
+        android:textSize="15sp"
+        android:gravity="center"
+        android:layout_marginTop="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <Button
+        android:id="@+id/done"
+        android:text="کرکره بسته شد ✓"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:layout_marginTop="18dp"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"/>
 </LinearLayout>
