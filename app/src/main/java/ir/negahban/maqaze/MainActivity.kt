@@ -2,6 +2,7 @@ package ir.negahban.maqaze
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlarmManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -12,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.view.Gravity
 import android.widget.*
 
@@ -61,11 +63,28 @@ class MainActivity : Activity() {
         settings.addView(enabled, marginTop(10))
         val holidays = CheckBox(this).apply { text = "روزهای تعطیل هم یادآوری شود"; textSize = 14f; isChecked = prefs.getBoolean("holidays", true) }
         settings.addView(holidays)
+        val exact = Button(this).apply { text = "فعال‌سازی مجوز هشدار دقیق"; isAllCaps = false }
+        exact.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= 31) {
+                val manager = getSystemService(AlarmManager::class.java)
+                if (!manager.canScheduleExactAlarms()) {
+                    try { startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)) }
+                    catch (_: Exception) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+                } else Toast.makeText(this, "مجوز هشدار دقیق فعال است", Toast.LENGTH_SHORT).show()
+            } else Toast.makeText(this, "در این نسخه اندروید نیازی به مجوز جداگانه نیست", Toast.LENGTH_SHORT).show()
+        }
+        settings.addView(exact, marginTop(6))
         val save = Button(this).apply { text = "ذخیره تنظیمات"; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(teal, 16) }
         settings.addView(save, marginTop(10))
         save.setOnClickListener {
             prefs.edit().putBoolean("enabled", enabled.isChecked).putBoolean("holidays", holidays.isChecked).apply()
-            if (enabled.isChecked) AlarmReceiver.schedule(this) else AlarmReceiver.cancel(this)
+            if (enabled.isChecked) {
+                try { AlarmReceiver.schedule(this) }
+                catch (_: SecurityException) {
+                    Toast.makeText(this, "ابتدا مجوز هشدار دقیق را فعال کنید.", Toast.LENGTH_LONG).show()
+                }
+            } else AlarmReceiver.cancel(this)
+            ShopWidget.updateAll(this)
             Toast.makeText(this, "تنظیمات ذخیره شد", Toast.LENGTH_SHORT).show()
         }
         page.addView(settings, marginTop(14))
