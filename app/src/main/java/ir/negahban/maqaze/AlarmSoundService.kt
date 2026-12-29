@@ -9,11 +9,12 @@ import android.os.IBinder
 
 class AlarmSoundService : Service() {
     private var player: MediaPlayer? = null
+    private var fallbackRingtone: Ringtone? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
         startForeground(16, buildNotification())
-        if (player?.isPlaying != true) startLoopingSound()
+        if (player?.isPlaying != true && fallbackRingtone?.isPlaying != true) startLoopingSound()
         return START_STICKY
     }
 
@@ -24,23 +25,37 @@ class AlarmSoundService : Service() {
             val fallback = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val uri = chosen ?: fallback
-            player = MediaPlayer().apply {
-                setAudioAttributes(AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build())
-                setDataSource(this@AlarmSoundService, uri)
-                isLooping = true
-                setOnErrorListener { mp, _, _ -> mp.reset(); true }
-                prepare()
-                start()
+            val mp = MediaPlayer()
+            player = mp
+            mp.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build())
+            mp.setDataSource(this, uri)
+            mp.isLooping = true
+            mp.setOnErrorListener { failed, _, _ ->
+                try { failed.reset(); failed.release() } catch (_: Exception) { }
+                if (player === failed) player = null
+                playFallback()
+                true
             }
+            mp.prepare()
+            mp.start()
         } catch (_: Exception) {
-            try {
-                val tone = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
-                tone?.play()
-            } catch (_: Exception) { }
+            playFallback()
         }
+    }
+
+    private fun playFallback() {
+        try {
+            if (fallbackRingtone?.isPlaying == true) return
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            fallbackRingtone = RingtoneManager.getRingtone(this, uri)?.also { tone ->
+                if (Build.VERSION.SDK_INT >= 28) tone.isLooping = true
+                tone.play()
+            }
+        } catch (_: Exception) { }
     }
 
     private fun createChannel() {
@@ -75,8 +90,10 @@ class AlarmSoundService : Service() {
 
     override fun onDestroy() {
         try { player?.stop() } catch (_: Exception) { }
-        player?.release()
+        try { player?.release() } catch (_: Exception) { }
         player = null
+        try { fallbackRingtone?.stop() } catch (_: Exception) { }
+        fallbackRingtone = null
         super.onDestroy()
     }
 
