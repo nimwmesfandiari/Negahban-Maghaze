@@ -26,10 +26,11 @@ jobs:
       - name: Publish public APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
-          name: نگهبان مغازه نسخه ۰.۱.۰
+          tag_name: v0.1.1
+          name: نگهبان مغازه نسخه ۰.۱.۱
           body: |
-            نسخه آزمایشی قابل نصب نگهبان مغازه.
+            نسخه آزمایشی به‌روزشده نگهبان مغازه.
+            شامل هشدار صوتی پیوسته، انتخاب موسیقی، ویجت بزرگ و لوگوی اختصاصی.
             فایل APK امضاشده با کلید debug برای نصب مستقیم.
             پس از نصب، مجوز اعلان و هشدار دقیق را فعال کنید.
           files: app/build/outputs/apk/debug/app-debug.apk
