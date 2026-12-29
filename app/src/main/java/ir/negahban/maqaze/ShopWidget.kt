@@ -1,4 +1,5 @@
 package ir.negahban.maqaze
+import android.app.PendingIntent
 import android.appwidget.AppWidgetProvider
 import android.appwidget.AppWidgetManager
 import android.content.*
