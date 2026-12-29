@@ -11,8 +11,9 @@ class AlarmReceiver : BroadcastReceiver() {
             "DONE" -> { acknowledge(context); return }
         }
         val p = context.getSharedPreferences("shop", 0)
-        if (!p.getBoolean("enabled", true) || p.getBoolean("done", false)) return
-
+        if (!p.getBoolean("enabled", true)) return
+        // A newly fired daily alarm starts a fresh acknowledgement cycle.
+        p.edit().putBoolean("done", false).apply()
         val service = Intent(context, AlarmSoundService::class.java)
         try {
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(service) else context.startService(service)
@@ -27,6 +28,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 .setOngoing(true).addAction(android.R.drawable.ic_menu_save, "کرکره بسته شد", done).build())
         }
         ShopWidget.updateAll(context)
+        scheduleNext(context, 5 * 60 * 1000L)
     }
 
     companion object {
@@ -41,6 +43,12 @@ class AlarmReceiver : BroadcastReceiver() {
             val pi = PendingIntent.getBroadcast(c, 1, Intent(c, AlarmReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val am = c.getSystemService(AlarmManager::class.java)
             if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi) else am.setExact(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+        }
+
+        fun scheduleNext(c: Context, delay: Long) {
+            val pi = PendingIntent.getBroadcast(c, 1, Intent(c, AlarmReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val am = c.getSystemService(AlarmManager::class.java)
+            if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delay, pi) else am.setExact(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delay, pi)
         }
 
         fun cancel(c: Context) {
