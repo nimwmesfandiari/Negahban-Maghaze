@@ -43,7 +43,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = rounded(navy, 24); setPadding(dp(18), dp(18), dp(18), dp(18))
         }
-        val logo = ImageView(this).apply { setImageResource(R.drawable.ic_launcher); scaleType = ImageView.ScaleType.FIT_CENTER }
+        val logo = ImageView(this).apply { setImageResource(R.drawable.launcher_logo); scaleType = ImageView.ScaleType.FIT_CENTER }
         header.addView(logo, LinearLayout.LayoutParams(dp(72), dp(72)))
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0) }
         titles.addView(label("نگهبان مغازه", 23f, Color.WHITE, true))
